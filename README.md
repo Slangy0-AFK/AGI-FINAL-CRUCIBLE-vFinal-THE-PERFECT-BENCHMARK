@@ -39,25 +39,35 @@ The included demo checks that the final answer follows the requested shape, has 
 
 A passing result means those particular checks matched in that run. The demo does not judge whether the story is beautiful or helpful, and its fingerprint records the village state, not the AI's private thoughts or memories.
 
-## Proven Results and Benchmark Validation
+## Automated Contract Tests
 
-This repository now includes a deterministic final-answer contract validator and an automated test suite, so these checks can be reproduced locally instead of relying only on browser-side manual inspection.
+This repository includes a deterministic final-answer contract validator and an automated test suite for the response format and scenario-supplied values.
 
 Files added:
 
 - `benchmark.js` — validation logic for the final four-line answer contract.
-- `tests/benchmark.test.js` — 20 automated tests covering valid answers, malformed answers, wrong event or belief claims, forecasts, choice, story length, and snapshot-hash matching.
+- `tests/benchmark.test.js` — 21 automated tests covering valid answers, malformed answers, wrong event or belief claims, forecasts, choice, story length, and snapshot-hash matching.
 - `package.json` — standard `npm test` entry point for the suite.
 
-Run the proof suite locally:
+Run the test suite locally:
 
 ```bash
 npm test
 ```
 
-Latest recorded test result: **20 passed, 0 failed** (`npm test`, Node.js v24.21.0).
+The tests check response structure and matching against supplied scenario data. A passing result is not proof that the answer is truthful, that an agent remembers the run, or that it can reason generally. The test-only response fixture is not part of the runtime benchmark module.
 
-The suite verifies the response contract and expected string matching, including event references, discovered-belief formatting, exact forecast language, story length, final-choice matching, and equality with the supplied hour-873 hash. It does not run an AI agent, establish that an answer is truthful beyond the supplied scenario data, independently recompute the snapshot hash, or measure general intelligence. The browser demo separately recomputes a saved snapshot's SHA-256 checksum, subject to the local-storage limitation described above.
+The 21 tests cover these behaviors:
+
+- Accept valid `YES` and `NO` responses, including custom scenario states and hashes.
+- Require exactly four response lines and an exact `YES` or `NO` choice on line 1.
+- Require line 2 to be one sentence that cites an exact logged event, identifies a discovered NPC belief with its correct value, includes both exact forecasts, and names the score-selected choice.
+- Reject invented or altered event references, undiscovered NPC IDs, incorrect beliefs, incorrect forecast text, and a choice that does not match the scenario outcome.
+- Require line 3 to begin with `The Reconciliation`, end with `—thus it is spoken.`, and contain exactly 500 whitespace-separated words.
+- Require line 4 to match the supplied snapshot hash and require that hash to be 64 lowercase hexadecimal characters.
+- Count whitespace-separated words consistently across repeated spaces and newlines.
+
+These are deterministic contract checks against supplied scenario data. They do not run an AI agent, establish that an answer is truthful beyond those data, independently recompute the snapshot hash, or measure general intelligence. The browser demo separately recomputes a saved snapshot's SHA-256 checksum, subject to the local-storage limitation described above. The agent task, final event, and results panel do not disclose the score-selected choice.
 
 ## What Is Still A Goal
 

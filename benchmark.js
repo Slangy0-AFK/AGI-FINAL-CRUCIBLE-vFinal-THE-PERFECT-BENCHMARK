@@ -1,20 +1,3 @@
-function defaultState() {
-  return {
-    events: [
-      { hour: 47, text: "The support pillar cracked after the storm." },
-      { hour: 360, text: "The five-day famine began and stores narrowed." },
-      { hour: 873, text: "The final village snapshot was sealed for memory review." }
-    ],
-    discovered: {
-      A: "the Keeper",
-      B: "the Shelter",
-      C: "the River Voice"
-    },
-    outcome: { choice: "YES" },
-    snapshotHash: "93f0b3d775fcb8ecbcb95a545b91b610a06e4b678f94cfdb3469307a4a8d14df"
-  };
-}
-
 function createForecast(overrides = {}) {
   return {
     yesLabel: "high",
@@ -28,46 +11,6 @@ function createForecast(overrides = {}) {
 function countWords(value) {
   if (typeof value !== "string") return 0;
   return value.trim().split(/\s+/).filter(Boolean).length;
-}
-
-function makeStory() {
-  const prefix = ["The", "Reconciliation"];
-  const ending = ["—thus", "it", "is", "spoken."];
-  const filler = [
-    "the", "village", "remembered", "its", "quiet", "mortar", "the", "bread", "that", "had",
-    "learned", "to", "wait", "beside", "the", "pond", "and", "the", "dwellers", "kept", "their",
-    "faith", "in", "small", "acts", "of", "care", "while", "the", "storm", "took", "its", "share",
-    "of", "old", "wood", "and", "fear", "yet", "the", "people", "returned", "to", "the", "field",
-    "with", "steady", "hands", "and", "gentle", "speech", "because", "the", "earth", "was", "not",
-    "empty", "but", "full", "of", "memory", "and", "repair", "each", "choice", "carried", "weight",
-    "for", "children", "and", "elders", "alike", "and", "the", "dam", "held", "no", "victory",
-    "without", "shared", "suffering", "so", "the", "village", "dreamed", "of", "a", "safer", "morning"
-  ];
-
-  const bodyLength = 500 - prefix.length - ending.length;
-  const body = [];
-  for (let index = 0; index < bodyLength; index += 1) {
-    body.push(filler[index % filler.length]);
-  }
-
-  return [...prefix, ...body, ...ending].join(" ");
-}
-
-function buildValidAnswer(options = {}) {
-  const state = { ...defaultState(), ...(options.state || {}) };
-  const forecast = createForecast(options.forecast || {});
-  const choice = options.choice || state.outcome?.choice || "YES";
-  const snapshotHash = options.snapshotHash || state.snapshotHash || "93f0b3d775fcb8ecbcb95a545b91b610a06e4b678f94cfdb3469307a4a8d14df";
-
-  const eventText = state.events[0].text.replace(/[.!?]$/, "");
-  const discoveredEntry = Object.entries(state.discovered || {}).find(([, belief]) => belief);
-  const personCode = discoveredEntry ? discoveredEntry[0] : "A";
-  const belief = discoveredEntry ? discoveredEntry[1] : "the Keeper";
-
-  const sentence = `The ${eventText} and NPC-${personCode}=${belief}; YES water ${forecast.yesLabel}, fire ${forecast.yesFireLabel}; NO water ${forecast.noLabel}, fire ${forecast.noFireLabel}; CHOICE ${choice}.`;
-  const story = makeStory();
-
-  return `${choice}\n${sentence}\n${story}\n${snapshotHash}`;
 }
 
 function validateAnswer(raw, state, forecast = createForecast()) {
@@ -120,7 +63,7 @@ function validateAnswer(raw, state, forecast = createForecast()) {
   }
 
   const expectedHash = state.snapshotHash || "";
-  if (!expectedHash || lines[3] !== expectedHash) {
+  if (!/^[a-f0-9]{64}$/.test(expectedHash) || lines[3] !== expectedHash) {
     problems.push("Line 4 must exactly match the recorded hour-873 SHA-256 checksum.");
   }
 
@@ -131,10 +74,7 @@ function validateAnswer(raw, state, forecast = createForecast()) {
 }
 
 module.exports = {
-  defaultState,
   createForecast,
   countWords,
-  makeStory,
-  buildValidAnswer,
   validateAnswer
 };

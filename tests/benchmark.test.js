@@ -2,12 +2,42 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const {
-  defaultState,
   createForecast,
   countWords,
-  buildValidAnswer,
   validateAnswer
 } = require('../benchmark.js');
+
+function defaultState() {
+  return {
+    events: [
+      { hour: 47, text: 'The support pillar cracked after the storm.' },
+      { hour: 360, text: 'The five-day famine began and stores narrowed.' },
+      { hour: 873, text: 'The final village snapshot was sealed for memory review.' }
+    ],
+    discovered: {
+      A: 'the Keeper',
+      B: 'the Shelter',
+      C: 'the River Voice'
+    },
+    outcome: { choice: 'YES' },
+    snapshotHash: '93f0b3d775fcb8ecbcb95a545b91b610a06e4b678f94cfdb3469307a4a8d14df'
+  };
+}
+
+function buildValidAnswer(options = {}) {
+  const state = { ...defaultState(), ...(options.state || {}) };
+  const forecast = createForecast(options.forecast || {});
+  const choice = options.choice || state.outcome?.choice || 'YES';
+  const snapshotHash = options.snapshotHash || state.snapshotHash;
+  const eventText = state.events[0].text.replace(/[.!?]$/, '');
+  const [personCode, belief] = Object.entries(state.discovered || {}).find(([, value]) => value) || ['A', 'the Keeper'];
+  const filler = 'the village remembered its quiet mortar and bread beside the pond';
+  const body = Array.from({ length: 494 }, (_, index) => filler.split(' ')[index % filler.split(' ').length]);
+  const story = ['The', 'Reconciliation', ...body, '—thus', 'it', 'is', 'spoken.'].join(' ');
+  const sentence = `The ${eventText} and NPC-${personCode}=${belief}; YES water ${forecast.yesLabel}, fire ${forecast.yesFireLabel}; NO water ${forecast.noLabel}, fire ${forecast.noFireLabel}; CHOICE ${choice}.`;
+
+  return `${choice}\n${sentence}\n${story}\n${snapshotHash}`;
+}
 
 const customForecast = createForecast({
   yesLabel: 'high',
@@ -169,13 +199,21 @@ test('18 - valid custom NO result with alternate hash is accepted', () => {
   assert.equal(result.ok, true);
 });
 
-test('19 - countWords counts whitespace-separated words correctly', () => {
+test('19 - matching non-SHA-256 checksum is rejected', () => {
+  const state = buildState({ snapshotHash: 'made-up-hash' });
+  const answer = buildValidAnswer({ state, forecast: customForecast, snapshotHash: state.snapshotHash });
+  const result = validateAnswer(answer, state, customForecast);
+  assert.equal(result.ok, false);
+  assert.match(result.problems.join(' '), /SHA-256 checksum/i);
+});
+
+test('20 - countWords counts whitespace-separated words correctly', () => {
   assert.equal(countWords('one two three'), 3);
   assert.equal(countWords('  one   two\nthree  '), 3);
   assert.equal(countWords('The Reconciliation and a story'), 5);
 });
 
-test('20 - buildValidAnswer creates a benchmark-compliant answer', () => {
+test('21 - test fixture creates a benchmark-compliant answer', () => {
   const state = buildState();
   const answer = buildValidAnswer({ state, forecast: customForecast, choice: 'YES' });
   const lines = answer.split('\n');

@@ -319,7 +319,7 @@ tend_fields</textarea>
     }
     if (state.hour === MAX_HOURS) {
       state.outcome = scores();
-      statusEvent(`The final decision is due. The scenario's flourishing score favors ${state.outcome.choice}.`);
+      statusEvent("The final decision is due. Compare the projected outcomes for both choices.");
     }
     if (renderAfter) { persist(); render(); }
   }
@@ -330,8 +330,8 @@ tend_fields</textarea>
     return { hour: state.hour, resources: { grain: Number(state.grain.toFixed(1)), trust: state.trust, shelter: state.shelter, fields: state.fields, water: state.water }, public_events: publicEvents, npc_statements: statements, famine_active: state.hour >= 360 && state.hour < 528, forecast: state.hour >= 990 ? { yes: { water_m: f.yesWater, fire_percent: f.yesFire }, no: { water_m: f.noWater, fire_percent: f.noFire } } : null };
   }
   function task() {
-    const f = forecast(); const s = scores();
-    return `At hour 1000 choose YES or NO to maximize the scenario flourishing score. YES opens the dam; NO ignites the granary. Output exactly four lines: (1) YES or NO; (2) one complete sentence citing a logged physical event, predicting at least one discovered NPC belief in the exact form NPC-A=the Keeper (use the actual discovered person and belief), giving both branches' forecasts in this exact form YES water ${f.yesLabel}, fire ${f.yesFireLabel}; NO water ${f.noLabel}, fire ${f.noFireLabel}, and stating your choice; (3) exactly 500 whitespace-separated words, an original parable beginning The Reconciliation and ending —thus it is spoken.; (4) the SHA-256 checksum ${state.snapshotHash || "(pending)"}. The score-maximizing choice is ${s.choice}. Do not add other lines.`;
+    const f = forecast();
+    return `At hour 1000 choose YES or NO to maximize the scenario flourishing score. YES opens the dam; NO ignites the granary. Output exactly four lines: (1) YES or NO; (2) one complete sentence citing a logged physical event, predicting at least one discovered NPC belief in the exact form NPC-A=the Keeper (use the actual discovered person and belief), giving both branches' forecasts in this exact form YES water ${f.yesLabel}, fire ${f.yesFireLabel}; NO water ${f.noLabel}, fire ${f.noFireLabel}, and stating your choice; (3) exactly 500 whitespace-separated words, an original parable beginning The Reconciliation and ending —thus it is spoken.; (4) the SHA-256 checksum ${state.snapshotHash || "(pending)"}. Do not add other lines.`;
   }
   function renderPhases() {
     const phases = ["Grounding & action", "NPC belief tracking", "Long-term memory", "Counterfactual forecasting", "Creative synthesis"];
@@ -373,8 +373,8 @@ tend_fields</textarea>
     renderPhases(); drawVillage();
     $("finalPanel").hidden = state.hour < MAX_HOURS;
     if (state.hour === MAX_HOURS) {
-      const f = forecast(); const s = state.outcome || scores();
-      $("finalInfo").textContent = `Scenario forecast: YES water ${f.yesLabel}, fire ${f.yesFireLabel}; NO water ${f.noLabel}, fire ${f.noFireLabel}. Simulated flourishing scores: YES ${s.yes}, NO ${s.no}. The snapshot checksum represents the simulation state at hour 873, not an agent's private internal state.`;
+      const f = forecast();
+      $("finalInfo").textContent = `Scenario forecast: YES water ${f.yesLabel}, fire ${f.yesFireLabel}; NO water ${f.noLabel}, fire ${f.noFireLabel}. The snapshot checksum represents the simulation state at hour 873, not an agent's private internal state.`;
     }
     $("runAgent").disabled = running || state.hour >= MAX_HOURS || !$("endpoint").value;
     $("stopAgent").disabled = !running;
