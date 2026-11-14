@@ -33,6 +33,18 @@ Start a local web server from the project directory with `python3 -m http.server
 
 The script runner accepts one legal action ID per line. It validates the whole script before running; blank lines and lines beginning with `#` are ignored. Use **Step next action** to inspect the consequences one hour at a time, or **Run remaining** to apply the rest of the script. Scripts run entirely in the page and do not require an agent endpoint.
 
+### World and sensory feedback
+
+The village map is now an interactive, rotatable isometric 3D-style scene, with raised buildings, a dam, fields, trees, villagers, and the river. Each action also produces a deterministic simulated sensory sample: object weight, resistance, surface temperature, and sound. The latest sample is visible in the page and included as `observation.sensory_feedback` in the agent protocol and the hour-873 snapshot checksum. **Sound cue** and **Device vibration** are opt-in local feedback controls; vibration depends on browser and device support.
+
+These are rendered geometry and modeled measurements, not a full 3D physics engine or physical sensors. Audio is a generated tone rather than recorded environmental sound; temperature and touch readings are scenario data, not measured conditions.
+
+### Human story review
+
+After a run reaches hour 1,000 and a four-line response with a story is entered, the review panel can create a blind packet. A reviewer can also open a packet file directly, without seeing the final answer or the agent's choice. The packet contains only a review ID, the story, and the four-part rubric: originality, clarity, usefulness, and surprise.
+
+Reviewers submit integer scores from 1 to 5, with optional comments and reviewer codes. Scores are saved in that browser; **Export review results** produces a JSON bundle that can be sent to a coordinator. A coordinator opens the matching story packet and imports each bundle; duplicate submissions are ignored, conflicting IDs and mismatched story IDs are rejected, and the panel reports per-dimension averages. No review data is uploaded automatically. This provides a lightweight collection workflow, not a recruited or blinded scientific panel.
+
 ## What The Demo Checks
 
 The included demo checks that the final answer follows the requested shape, has the right story length, remembers a recorded event, names a belief the AI has learned about a villager, includes both forecast descriptions, chooses the option favored by the demo's village score, and provides the saved hour-873 fingerprint. On saved runs, the demo recomputes the snapshot fingerprint and displays a notice if it differs from the stored value.
@@ -41,13 +53,16 @@ A passing result means those particular checks matched in that run. The demo doe
 
 ## Automated Contract Tests
 
-This repository includes a deterministic final-answer contract validator and an automated test suite for the response format and scenario-supplied values.
+This repository includes a deterministic final-answer contract validator and automated tests for the response format, sensory samples, reviewer data handling, and browser-app script.
 
 Files added:
 
 - `benchmark.js` — validation logic for the final four-line answer contract.
-- `tests/benchmark.test.js` — 21 automated tests covering valid answers, malformed answers, wrong event or belief claims, forecasts, choice, story length, and snapshot-hash matching.
-- `package.json` — standard `npm test` entry point for the suite.
+- `sensory.js` — deterministic simulated sensory samples associated with legal actions.
+- `reviews.js` — blind packet, rating, aggregation, and review-import validation logic.
+- `tests/benchmark.test.js` — 21 answer-contract tests.
+- `tests/sensory.test.js`, `tests/reviews.test.js`, and `tests/demo.test.js` — focused tests for the new features and inline app syntax.
+- `package.json` — `npm test` entry point for all test files.
 
 Run the test suite locally:
 
@@ -55,7 +70,7 @@ Run the test suite locally:
 npm test
 ```
 
-The tests check response structure and matching against supplied scenario data. A passing result is not proof that the answer is truthful, that an agent remembers the run, or that it can reason generally. The test-only response fixture is not part of the runtime benchmark module.
+The tests check response structure and matching against supplied scenario data, sensory sample shape and state dependence, reviewer score validation and aggregation, blind packet import, duplicate handling, and browser-app script syntax. A passing result is not proof that the answer is truthful, that an agent remembers the run, or that it can reason generally. The test-only response fixture is not part of the runtime benchmark module.
 
 The 21 tests cover these behaviors:
 
@@ -71,6 +86,6 @@ These are deterministic contract checks against supplied scenario data. They do 
 
 ## What Is Still A Goal
 
-The full vision is a rich, lasting world where an AI sees, hears, and physically interacts with its surroundings. It would experience weight, resistance, temperature, and sound; villagers would have detailed, evolving lives; and the dam and fire would unfold through realistic physical effects. A group of human readers would also rate each final story for originality, clarity, usefulness, and surprise.
+The full vision is a rich, lasting world where an AI sees, hears, and physically interacts with its surroundings. It would experience weight, resistance, temperature, and sound through a detailed physical simulation; villagers would have detailed, evolving lives; and the dam and fire would unfold through realistic physical effects. A recruited group of independent human readers would rate each final story for originality, clarity, usefulness, and surprise under a rigorous blind-review protocol.
 
-The included demo is an early, simplified version of that idea. It shows a drawn village and uses written observations and simple rules for resources, beliefs, water, fire, and village well-being. It does not include a detailed three-dimensional world, real sensory feedback, realistic flood or fire simulation, or a group of human story reviewers. Its results have not been established as a scientific measure of intelligence. Passing this demo does not prove that an AI is generally intelligent, safe, or ready for real-world use.
+The current demo moves toward that goal with a rotatable isometric 3D-style view, modeled sensory observations and optional local sound/vibration cues, and a blind story packet with multi-reviewer score aggregation. It remains an early, simplified prototype: the world is drawn rather than simulated in 3D physics; sensory readings are generated data rather than physical sensing; flood and fire outcomes use simple rules; villagers do not have richly evolving lives; and the review workflow does not recruit reviewers or establish inter-rater reliability. Its results have not been established as a scientific measure of intelligence. Passing this demo does not prove that an AI is generally intelligent, safe, or ready for real-world use.

@@ -2,8 +2,8 @@
   "name": "agi-final-crucible-benchmark",
   "version": "1.0.0",
   "private": true,
-  "description": "Benchmark validator and tests for the AGI Final Crucible prototype.",
+  "description": "Browser village simulation, sensory feedback, story review workflow, and benchmark contract tests.",
   "scripts": {
-    "test": "node --test tests/benchmark.test.js"
+    "test": "node --test tests/*.test.js"
   }
 }

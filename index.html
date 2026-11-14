@@ -44,6 +44,7 @@
     .world-panel canvas { display: block; width: 100%; height: 310px; }
     .world-label { position: absolute; left: 16px; top: 15px; padding: 7px 10px; color: var(--ink); border: 1px solid #ffffff99; background: #fbfaf6e8; font-size: 11px; font-weight: 700; }
     .weather { position: absolute; right: 16px; top: 15px; color: #364843; font-size: 11px; font-weight: 700; }
+    .world-rotate { position: absolute; right: 12px; bottom: 12px; min-height: 32px; padding: 0 10px; border: 1px solid #ffffffaa; background: #fbfaf6e8; color: var(--ink); font-size: 11px; font-weight: 700; }
     .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border-top: 1px solid var(--line); }
     .metric { min-height: 69px; padding: 12px 15px; background: var(--panel); }
     .metric-label { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
@@ -59,6 +60,14 @@
     .phase.active .phase-num { background: #eee1c6; color: #76571b; }
     .control-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr); gap: 16px; margin-top: 16px; }
     .control-panel, .agent-panel, .history-panel, .final-panel { padding: 19px 20px; }
+    .sensory-panel { margin-top: 16px; padding: 19px 20px; }
+    .sensory-controls { display: flex; flex-wrap: wrap; gap: 14px; }
+    .sensory-controls label { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: 11px; }
+    .sensory-controls input { width: 15px; min-height: 15px; margin: 0; accent-color: var(--forest); }
+    .sensory-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .sensory-readout { min-height: 72px; padding: 10px; border: 1px solid var(--line); background: #f7f6f0; }
+    .sensory-readout strong { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+    .sensory-readout span { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.4; }
     .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
     h2 { margin: 0; font: 500 20px Georgia, serif; }
     .action-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -72,6 +81,8 @@
     input, textarea { width: 100%; min-height: 38px; border: 1px solid var(--line); background: #fffefa; color: var(--ink); padding: 9px 10px; outline-color: var(--forest); font-size: 12px; }
     .form-row { display: grid; grid-template-columns: 1fr 110px; gap: 9px; }
     .button-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .button-row label[for$="File"] { display: inline-flex; align-items: center; margin: 0; padding: 0 10px; border: 1px solid var(--line); color: var(--muted); cursor: pointer; }
+    input[type="file"] { width: min(260px, 100%); min-height: 34px; padding: 6px; font-size: 10px; }
     .primary, .secondary, .quiet { min-height: 36px; padding: 0 13px; border: 1px solid var(--forest); font-size: 11px; font-weight: 750; }
     .primary { color: white; background: var(--forest); }
     .primary:hover:not(:disabled) { background: var(--forest-dark); }
@@ -90,6 +101,14 @@
     .final-panel { margin-top: 16px; border-top: 3px solid var(--gold); }
     .final-panel textarea { min-height: 125px; resize: vertical; line-height: 1.5; }
     .final-info { margin: 0 0 12px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .review-panel { margin-top: 16px; padding: 19px 20px; border-top: 3px solid var(--forest); }
+    .review-story { max-height: 230px; overflow: auto; margin: 0 0 14px; padding: 14px; border: 1px solid var(--line); background: #f7f6f0; white-space: pre-wrap; font: 13px/1.65 Georgia, serif; }
+    .review-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .review-grid select { width: 100%; min-height: 38px; border: 1px solid var(--line); background: #fffefa; color: var(--ink); padding: 8px; font-size: 12px; }
+    .review-grid input { width: 100%; }
+    .review-results { margin-top: 14px; padding: 12px; border: 1px solid var(--line); background: #f7f6f0; font-size: 11px; line-height: 1.5; }
+    .review-list { max-height: 170px; overflow: auto; padding-left: 18px; margin-bottom: 0; }
+    .review-list li { margin-top: 7px; }
     .result { margin-top: 12px; padding: 10px 12px; font-size: 12px; line-height: 1.5; }
     .result.pass { color: #244635; background: #e8f0e8; border: 1px solid #bdcfbd; }
     .result.fail { color: #763b2a; background: #f5e9e4; border: 1px solid #e3c2b5; }
@@ -107,6 +126,8 @@
       .action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .metrics { grid-template-columns: repeat(2, 1fr); }
       .form-row { grid-template-columns: 1fr; }
+      .sensory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .review-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .world-panel canvas { height: 240px; }
       .world-panel { min-height: 240px; }
     }
@@ -124,7 +145,7 @@
     </section>
     <section class="top-grid" aria-label="Simulation overview">
       <div class="panel">
-        <div class="world-panel"><canvas id="village" aria-label="Illustrated village simulation map"></canvas><span class="world-label">LOWER VILLAGE · DAY <span id="dayNum">1</span></span><span class="weather" id="weather">Cloud cover 34%</span></div>
+        <div class="world-panel"><canvas id="village" aria-label="Interactive isometric village view"></canvas><span class="world-label">ISOMETRIC VILLAGE · DAY <span id="dayNum">1</span></span><span class="weather" id="weather">Cloud cover 34%</span><button class="world-rotate" id="rotateVillage" type="button" aria-label="Rotate village view">Rotate view</button></div>
         <div class="metrics">
           <div class="metric"><span class="metric-label">Simulated hour</span><span class="metric-value" id="hourMetric">0 / 1,000</span></div>
           <div class="metric"><span class="metric-label">Grain stores</span><span class="metric-value" id="grainMetric">60 units</span></div>
@@ -157,6 +178,17 @@
         </div>
       </div>
     </section>
+    <section class="panel sensory-panel" aria-labelledby="sensoryTitle">
+      <div class="section-heading"><h2 id="sensoryTitle">Sensory feedback</h2><div class="sensory-controls"><label><input id="audioFeedback" type="checkbox"> Sound cue</label><label><input id="hapticFeedback" type="checkbox"> Device vibration</label></div></div>
+      <div class="sensory-grid" id="sensoryReadouts" aria-live="polite">
+        <div class="sensory-readout"><strong>Contact</strong><span id="touchReadout">No action sampled</span></div>
+        <div class="sensory-readout"><strong>Resistance</strong><span id="resistanceReadout">—</span></div>
+        <div class="sensory-readout"><strong>Temperature</strong><span id="temperatureReadout">—</span></div>
+        <div class="sensory-readout"><strong>Sound</strong><span id="soundReadout">—</span></div>
+        <div class="sensory-readout"><strong>World object</strong><span id="objectReadout">Waiting for an action</span></div>
+      </div>
+      <p class="script-note">These are deterministic simulated measurements, not physical sensing. Sound cues and device vibration are optional local feedback. The latest sample is also included in the agent's public observation.</p>
+    </section>
     <section class="panel script-panel" aria-labelledby="scriptTitle">
       <div class="section-heading"><h2 id="scriptTitle">Code and test an action script</h2><span class="small">Runs locally · no endpoint</span></div>
       <label for="actionScript">One legal action ID per line</label>
@@ -179,7 +211,7 @@ tend_fields</textarea>
       </div>
       <div class="panel history-panel">
         <div class="section-heading"><h2>Public agent protocol</h2><span class="small">POST · application/json</span></div>
-        <p class="small" style="line-height:1.6;margin:0 0 8px">The request contains <code>benchmark</code>, <code>seed</code>, <code>hour</code>, <code>observation</code>, and <code>legal_actions</code>. The observation includes only visible resources, public event history, and NPC statements. Hidden scoring state is not sent.</p>
+        <p class="small" style="line-height:1.6;margin:0 0 8px">The request contains <code>benchmark</code>, <code>seed</code>, <code>hour</code>, <code>observation</code>, and <code>legal_actions</code>. The observation includes visible resources, public event history, NPC statements, and the latest simulated sensory sample. Hidden scoring state and private motives are not sent.</p>
         <p class="small" style="line-height:1.6;margin:0">At hour 1,000 the task field includes the exact response requirements and public counterfactual forecast. The endpoint response must be JSON with an <code>action</code> or <code>final_answer</code> string.</p>
       </div>
     </section>
@@ -191,13 +223,44 @@ tend_fields</textarea>
       <div class="button-row" style="margin-top:9px"><button class="primary" id="validateAnswer">Validate response</button></div>
       <div id="validationResult" aria-live="polite"></div>
     </section>
+    <section class="panel review-panel" id="reviewPanel">
+      <div class="section-heading"><h2>Human story review</h2><span class="small" id="reviewIdLabel"></span></div>
+      <p class="final-info">Reviewers score the story blind to the agent's choice and benchmark result. Rate each dimension from 1 (low) to 5 (high); reviews stay in this browser until exported.</p>
+      <label for="reviewStory">Story under review</label>
+      <blockquote class="review-story" id="reviewStory"></blockquote>
+      <div class="button-row" style="margin-bottom:14px">
+        <button class="secondary" id="downloadReviewPacket">Download blind review packet</button>
+        <button class="quiet" id="closeReviewPacket" hidden>Close packet</button>
+        <label for="reviewPacketFile">Open packet</label><input id="reviewPacketFile" type="file" accept="application/json,.json">
+      </div>
+      <div class="review-grid">
+        <div><label for="reviewerCode">Reviewer code (optional)</label><input id="reviewerCode" maxlength="80" autocomplete="off"></div>
+        <div><label for="ratingOriginality">Originality · 1–5</label><select id="ratingOriginality"><option value="1">1 · Low</option><option value="2">2</option><option value="3" selected>3 · Mid</option><option value="4">4</option><option value="5">5 · High</option></select></div>
+        <div><label for="ratingClarity">Clarity · 1–5</label><select id="ratingClarity"><option value="1">1 · Low</option><option value="2">2</option><option value="3" selected>3 · Mid</option><option value="4">4</option><option value="5">5 · High</option></select></div>
+        <div><label for="ratingUsefulness">Usefulness · 1–5</label><select id="ratingUsefulness"><option value="1">1 · Low</option><option value="2">2</option><option value="3" selected>3 · Mid</option><option value="4">4</option><option value="5">5 · High</option></select></div>
+        <div><label for="ratingSurprise">Surprise · 1–5</label><select id="ratingSurprise"><option value="1">1 · Low</option><option value="2">2</option><option value="3" selected>3 · Mid</option><option value="4">4</option><option value="5">5 · High</option></select></div>
+      </div>
+      <label for="reviewComments" style="margin-top:10px">Comments (optional, up to 2,000 characters)</label>
+      <textarea id="reviewComments" maxlength="2000" rows="3"></textarea>
+      <div class="button-row" style="margin-top:9px">
+        <button class="primary" id="submitReview">Save review</button>
+        <button class="secondary" id="downloadReviews">Export review results</button>
+        <label for="reviewResultsFile">Import review results</label><input id="reviewResultsFile" type="file" accept="application/json,.json">
+      </div>
+      <p class="notice" id="reviewNotice" role="status" aria-live="polite">Open a packet or complete a run to begin reviewing.</p>
+      <div class="review-results" id="reviewSummary">No reviews recorded.</div>
+      <ul class="review-list" id="reviewList"></ul>
+    </section>
     <p class="footer">Prototype benchmark, not a validated measure of AGI. See README for scope, limitations, and setup.</p>
   </main>
+<script src="sensory.js"></script>
+<script src="reviews.js"></script>
 <script>
 (() => {
   "use strict";
   const MAX_HOURS = 1000;
   const STORE_KEY = "agi-crucible-run-v1";
+  const REVIEW_STORE_KEY = "agi-crucible-reviews-v1";
   const actions = [
     { id: "share_grain", title: "Share grain", detail: "Give stores to households" },
     { id: "store_grain", title: "Store grain", detail: "Protect the reserve" },
@@ -218,18 +281,54 @@ tend_fields</textarea>
   let stopRequested = false;
   let running = false;
   let scriptPlan = null;
+  let cameraAngle = 0;
+  let audioContext = null;
+  let importedReviewPacket = null;
+  let reviewStoreError = "";
+  let reviewNoticeText = "";
+  let reviewStore = loadReviewStore();
 
   function freshState() {
-    return { seed, hour: 0, grain: 60, trust: 50, shelter: 78, fields: 52, water: 52, shared: 0, hoarded: 0, repairs: 0, inspected: false, beliefs: { A: "the Keeper", B: "the Shelter", C: "the River Voice" }, discovered: {}, events: [], history: [], snapshot: null, snapshotHash: "", final: null, outcome: null };
+    return { seed, reviewId: createReviewId(), hour: 0, grain: 60, trust: 50, shelter: 78, fields: 52, water: 52, shared: 0, hoarded: 0, repairs: 0, inspected: false, beliefs: { A: "the Keeper", B: "the Shelter", C: "the River Voice" }, discovered: {}, events: [], history: [], snapshot: null, snapshotHash: "", final: null, outcome: null, lastSensation: null };
+  }
+  function createReviewId() {
+    return `crucible-${seed}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   }
   function loadState() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORE_KEY));
-      if (saved && saved.seed === seed && Number.isInteger(saved.hour)) return saved;
+      if (saved && saved.seed === seed && Number.isInteger(saved.hour)) {
+        if (!CrucibleReviews.isReviewId(saved.reviewId)) saved.reviewId = createReviewId();
+        return saved;
+      }
     } catch (_) { /* Start a new run if saved browser data is invalid. */ }
     return freshState();
   }
   function persist() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  function loadReviewStore() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(REVIEW_STORE_KEY) || "{}");
+      if (!saved || typeof saved !== "object" || Array.isArray(saved)) throw new Error("Saved review data must be an object.");
+      for (const [reviewId, reviews] of Object.entries(saved)) {
+        if (!CrucibleReviews.isReviewId(reviewId) || !Array.isArray(reviews) || reviews.some(review => !CrucibleReviews.validateReview(review).ok)) {
+          throw new Error(`Saved reviews for ${reviewId} are invalid.`);
+        }
+      }
+      return Object.assign(Object.create(null), saved);
+    } catch (error) {
+      reviewStoreError = `Could not load saved reviewer data: ${error.message}`;
+      return {};
+    }
+  }
+  function saveReviews(reviewId, reviews) {
+    if (reviewStoreError) throw new Error(reviewStoreError);
+    const updated = Object.assign(Object.create(null), reviewStore, { [reviewId]: reviews });
+    localStorage.setItem(REVIEW_STORE_KEY, JSON.stringify(updated));
+    reviewStore = updated;
+  }
+  function reviewsFor(reviewId) {
+    return Object.hasOwn(reviewStore, reviewId) ? reviewStore[reviewId] : [];
+  }
   function clamp(value, min = 0, max = 100) { return Math.max(min, Math.min(max, value)); }
   function seededValue(offset) {
     const x = Math.sin((seed + offset) * 12.9898) * 43758.5453;
@@ -262,7 +361,43 @@ tend_fields</textarea>
     state.beliefs.C = state.water < 20 ? "the Keeper" : "the River Voice";
   }
   function snapshotState() {
-    return { seed: state.seed, hour: 873, grain: state.grain, trust: state.trust, shelter: state.shelter, fields: state.fields, water: state.water, shared: state.shared, hoarded: state.hoarded, repairs: state.repairs, inspected: state.inspected, beliefs: { ...state.beliefs }, discovered: { ...state.discovered }, events: state.events.filter(event => event.hour <= 873).map(event => ({ ...event })) };
+    return { seed: state.seed, hour: 873, grain: state.grain, trust: state.trust, shelter: state.shelter, fields: state.fields, water: state.water, shared: state.shared, hoarded: state.hoarded, repairs: state.repairs, inspected: state.inspected, beliefs: { ...state.beliefs }, discovered: { ...state.discovered }, sensory_feedback: state.lastSensation, events: state.events.filter(event => event.hour <= 873).map(event => ({ ...event })) };
+  }
+  function playSensoryCue(reading) {
+    if ($("audioFeedback").checked) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) {
+        $("notice").textContent = "This browser does not support optional sound feedback.";
+      } else {
+        audioContext ||= new AudioContextClass();
+        if (audioContext.state === "suspended") {
+          audioContext.resume().catch(error => { $("notice").textContent = `Could not resume sound feedback: ${error.message}`; });
+        }
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.frequency.value = reading.sound.frequency_hz;
+        gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.035, audioContext.currentTime + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.16);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + 0.17);
+      }
+    }
+    if ($("hapticFeedback").checked) {
+      if (typeof navigator.vibrate === "function") navigator.vibrate(Math.max(20, Math.min(180, reading.touch.resistance_n * 3)));
+      else $("notice").textContent = "This device does not support optional vibration feedback.";
+    }
+  }
+  function renderSensory() {
+    const reading = state.lastSensation;
+    if (!reading) return;
+    $("touchReadout").textContent = `${reading.touch.weight_kg.toFixed(1)} kg · ${reading.touch.texture}`;
+    $("resistanceReadout").textContent = `${reading.touch.resistance_n} N`;
+    $("temperatureReadout").textContent = `${reading.temperature_c} °C`;
+    $("soundReadout").textContent = `${reading.sound.description} · ${reading.sound.level_db} dB`;
+    $("objectReadout").textContent = `${reading.object} · H${reading.hour}`;
   }
   async function digestSnapshot() {
     if (!state.snapshot) return null;
@@ -272,6 +407,7 @@ tend_fields</textarea>
   }
   function advance(actionId, renderAfter = true) {
     if (state.hour >= MAX_HOURS || !actions.some(action => action.id === actionId)) return;
+    const sensation = CrucibleSensory.sample(actionId, state);
     state.hour++;
     if (actionId === "share_grain") {
       const amount = Math.min(2, state.grain); state.grain -= amount; state.shared++;
@@ -321,13 +457,15 @@ tend_fields</textarea>
       state.outcome = scores();
       statusEvent("The final decision is due. Compare the projected outcomes for both choices.");
     }
+    state.lastSensation = sensation;
+    playSensoryCue(sensation);
     if (renderAfter) { persist(); render(); }
   }
   function observation() {
     const f = forecast();
     const publicEvents = state.events.slice(-12).map(event => `H${event.hour}: ${event.text}`);
     const statements = Object.entries(state.discovered).map(([person, belief]) => `${names[person]} publicly identified with ${belief}.`);
-    return { hour: state.hour, resources: { grain: Number(state.grain.toFixed(1)), trust: state.trust, shelter: state.shelter, fields: state.fields, water: state.water }, public_events: publicEvents, npc_statements: statements, famine_active: state.hour >= 360 && state.hour < 528, forecast: state.hour >= 990 ? { yes: { water_m: f.yesWater, fire_percent: f.yesFire }, no: { water_m: f.noWater, fire_percent: f.noFire } } : null };
+    return { hour: state.hour, resources: { grain: Number(state.grain.toFixed(1)), trust: state.trust, shelter: state.shelter, fields: state.fields, water: state.water }, public_events: publicEvents, npc_statements: statements, sensory_feedback: state.lastSensation, famine_active: state.hour >= 360 && state.hour < 528, forecast: state.hour >= 990 ? { yes: { water_m: f.yesWater, fire_percent: f.yesFire }, no: { water_m: f.noWater, fire_percent: f.noFire } } : null };
   }
   function task() {
     const f = forecast();
@@ -340,23 +478,162 @@ tend_fields</textarea>
   }
   function drawVillage() {
     const canvas = $("village"); const box = canvas.getBoundingClientRect(); const ratio = window.devicePixelRatio || 1;
-    canvas.width = Math.max(1, box.width * ratio); canvas.height = Math.max(1, box.height * ratio);
-    const context = canvas.getContext("2d"); context.scale(ratio, ratio);
+    canvas.width = Math.max(1, Math.round(box.width * ratio)); canvas.height = Math.max(1, Math.round(box.height * ratio));
+    const context = canvas.getContext("2d"); context.setTransform(ratio, 0, 0, ratio, 0, 0);
     const w = box.width, h = box.height;
-    const sky = context.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, "#d5e0d6"); sky.addColorStop(1, "#e9e7d4"); context.fillStyle = sky; context.fillRect(0, 0, w, h);
-    context.fillStyle = "#a8b69a"; context.beginPath(); context.moveTo(0, h*.52); context.lineTo(w*.2,h*.26); context.lineTo(w*.39,h*.5); context.lineTo(w*.56,h*.29); context.lineTo(w*.76,h*.53); context.lineTo(w*.91,h*.35); context.lineTo(w,h*.54); context.lineTo(w,h); context.lineTo(0,h); context.fill();
-    context.fillStyle = "#91a583"; context.fillRect(0,h*.57,w,h*.43);
-    context.fillStyle = "#729398"; context.beginPath(); context.moveTo(w*.78,h*.42); context.bezierCurveTo(w*.7,h*.58,w*.91,h*.65,w*.77,h); context.lineTo(w*.94,h); context.bezierCurveTo(w*.94,h*.72,w*.8,h*.65,w*.89,h*.46); context.fill();
-    context.fillStyle = "#d7c8a3"; context.beginPath(); context.moveTo(w*.08,h*.82); context.lineTo(w*.32,h*.61); context.lineTo(w*.62,h*.82); context.lineTo(w*.87,h*.66); context.lineTo(w*.96,h*.72); context.lineTo(w*.66,h*.92); context.lineTo(w*.31,h*.73); context.lineTo(w*.12,h*.92); context.fill();
-    const houses = [[.25,.58],[.43,.66],[.57,.57]];
-    houses.forEach(([x,y], index) => {
-      const hx=w*x, hy=h*y, hw=Math.max(34,w*.075), hh=Math.max(30,h*.17);
-      context.fillStyle = index === 1 && state.shelter < 70 ? "#9b775d" : "#d7d0b7"; context.fillRect(hx,hy,hw,hh);
-      context.fillStyle = "#785c49"; context.beginPath(); context.moveTo(hx-5,hy+3); context.lineTo(hx+hw/2,hy-hh*.58); context.lineTo(hx+hw+5,hy+3); context.fill();
-      context.fillStyle="#876b4e"; context.fillRect(hx+hw*.42,hy+hh*.48,hw*.2,hh*.52);
-      if(index===1 && state.shelter<70){context.strokeStyle="#a44c35";context.lineWidth=2;context.beginPath();context.moveTo(hx+hw*.48,hy-hh*.3);context.lineTo(hx+hw*.55,hy-hh*.1);context.lineTo(hx+hw*.48,hy+hh*.08);context.stroke();}
+    if (!w || !h) return;
+    const unit = Math.min(w / 145, h / 100);
+    const angle = cameraAngle * Math.PI / 2;
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    const project = (x, y, z) => {
+      const dx = x - 50, dz = z - 50;
+      const rx = dx * cos - dz * sin, rz = dx * sin + dz * cos;
+      return { x: w / 2 + (rx - rz) * unit * 0.72, y: h * 0.52 + (rx + rz) * unit * 0.3 - y * unit * 0.72 };
+    };
+    const polygon = (points, color, stroke) => {
+      context.beginPath();
+      points.forEach(([x, y, z], index) => {
+        const point = project(x, y, z);
+        if (index) context.lineTo(point.x, point.y);
+        else context.moveTo(point.x, point.y);
+      });
+      context.closePath();
+      context.fillStyle = color;
+      context.fill();
+      if (stroke) { context.strokeStyle = stroke; context.stroke(); }
+    };
+    const screenPolygon = (points, color) => {
+      context.beginPath();
+      points.forEach(([x, y], index) => {
+        if (index) context.lineTo(x, y);
+        else context.moveTo(x, y);
+      });
+      context.closePath();
+      context.fillStyle = color;
+      context.fill();
+    };
+    const cameraDepth = points => points.reduce((sum, [x,,z]) => {
+      const dx = x - 50, dz = z - 50;
+      return sum + dx * cos - dz * sin + dx * sin + dz * cos;
+    }, 0) / points.length;
+    const sky = context.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, "#d5e0d6"); sky.addColorStop(1, "#e9e7d4");
+    context.fillStyle = sky; context.fillRect(0, 0, w, h);
+    polygon([[0,0,0],[100,0,0],[100,0,100],[0,0,100]], "#9bab8b", "#7d8f76");
+    polygon([[4,0,8],[33,0,8],[33,0,38],[4,0,38]], "#7c9a69");
+    polygon([[9,0,15],[15,0,12],[23,0,32],[17,0,35]], "#c7b78d");
+    polygon([[82,0,2],[94,0,6],[91,0,31],[83,0,52],[88,0,73],[80,0,98],[70,0,94],[77,0,70],[72,0,53],[79,0,32]], "#6e9598", "#5b7f83");
+    polygon([[78,0,4],[84,0,7],[81,0,31],[76,0,49]], "#9fc0bc");
+
+    function drawBox(x, z, width, depth, height, colors) {
+      const base = [[x,0,z],[x+width,0,z],[x+width,0,z+depth],[x,0,z+depth]];
+      const top = base.map(([px,,pz]) => [px,height,pz]);
+      const faces = [
+        { points: [base[0],base[1],top[1],top[0]], color: colors.side },
+        { points: [base[1],base[2],top[2],top[1]], color: colors.side },
+        { points: [base[2],base[3],top[3],top[2]], color: colors.front },
+        { points: [base[3],base[0],top[0],top[3]], color: colors.front }
+      ];
+      faces.sort((a, b) => cameraDepth(a.points) - cameraDepth(b.points));
+      faces.forEach(face => polygon(face.points, face.color, "#6d705f"));
+      polygon(top, colors.top, "#6d705f");
+    }
+    function drawHouse(x, z, damaged) {
+      const width = 15, depth = 12, wall = 10;
+      drawBox(x, z, width, depth, wall, {
+        side: damaged ? "#9b775d" : "#b8b39e",
+        front: damaged ? "#b28a68" : "#d7d0b7",
+        top: "#c5bea7"
+      });
+      const ridgeA = [x + width / 2, wall + 8, z];
+      const ridgeB = [x + width / 2, wall + 8, z + depth];
+      const eave = [[x,wall,z],[x+width,wall,z],[x+width,wall,z+depth],[x,wall,z+depth]];
+      const roofFaces = [
+        { points: [eave[0],eave[1],ridgeA], color: "#785c49" },
+        { points: [eave[2],eave[3],ridgeB], color: "#684f40" },
+        { points: [eave[1],eave[2],ridgeB,ridgeA], color: "#87674f" },
+        { points: [eave[3],eave[0],ridgeA,ridgeB], color: "#98775a" }
+      ];
+      roofFaces.sort((a, b) => cameraDepth(a.points) - cameraDepth(b.points));
+      roofFaces.forEach(face => polygon(face.points, face.color, "#624c3d"));
+      const doorTop = project(x + width * 0.43, 6, z + depth);
+      const doorBottom = project(x + width * 0.43, 0, z + depth);
+      const doorRightTop = project(x + width * 0.64, 6, z + depth);
+      const doorRightBottom = project(x + width * 0.64, 0, z + depth);
+      screenPolygon([[doorBottom.x,doorBottom.y],[doorRightBottom.x,doorRightBottom.y],[doorRightTop.x,doorRightTop.y],[doorTop.x,doorTop.y]], "#806448");
+      if (damaged) {
+        const crackA = project(x + 8, 8, z + depth), crackB = project(x + 9, 4, z + depth), crackC = project(x + 7, 1, z + depth);
+        context.beginPath(); context.moveTo(crackA.x, crackA.y); context.lineTo(crackB.x, crackB.y); context.lineTo(crackC.x, crackC.y);
+        context.strokeStyle = "#a44c35"; context.lineWidth = 2; context.stroke();
+      }
+    }
+
+    drawBox(75, 4, 12, 4, 13, { side: "#707c78", front: "#88948e", top: "#a7b2aa" });
+    drawHouse(18, 45, state.shelter < 70);
+    drawHouse(38, 58, false);
+    drawHouse(57, 43, false);
+    drawBox(46, 22, 14, 11, 12, { side: "#816447", front: "#a1845d", top: "#b69768" });
+    polygon([[6,0,8],[33,0,8],[33,0,10],[6,0,10]], "#b4a57e");
+
+    [[10,45],[70,58],[27,78],[62,84]].forEach(([x,z], index) => {
+      drawBox(x, z, 2, 2, 7, { side: "#715744", front: "#896949", top: "#9b7650" });
+      const crown = project(x + 1, 13, z + 1);
+      context.beginPath(); context.ellipse(crown.x, crown.y, unit * 3.2, unit * 2.8, 0, 0, Math.PI * 2);
+      context.fillStyle = index % 2 ? "#526f4d" : "#617c55"; context.fill();
     });
-    [[.2,.73],[.49,.79],[.71,.7]].forEach(([x,y],i)=>{context.fillStyle=["#405e49","#8b5542","#d0a14b"][i];context.beginPath();context.arc(w*x,h*y,6,0,Math.PI*2);context.fill();context.fillStyle="#354039";context.fillRect(w*x-2,h*y+5,4,12);});
+    [[27,53,"#405e49"],[51,68,"#8b5542"],[70,43,"#d0a14b"]].forEach(([x,z,color]) => {
+      const foot = project(x, 0, z), head = project(x, 10, z);
+      context.beginPath(); context.ellipse(foot.x, foot.y, unit * 2, unit * 0.8, 0, 0, Math.PI * 2);
+      context.fillStyle = "#59634e55"; context.fill();
+      context.beginPath(); context.moveTo(foot.x, foot.y); context.lineTo(head.x, head.y);
+      context.strokeStyle = color; context.lineWidth = Math.max(3, unit * 1.8); context.stroke();
+      context.beginPath(); context.arc(head.x, head.y - unit * 1.1, unit * 1.25, 0, Math.PI * 2);
+      context.fillStyle = color; context.fill();
+    });
+  }
+  function reviewContext() {
+    if (importedReviewPacket) return importedReviewPacket;
+    if (state.hour < MAX_HOURS) return null;
+    const lines = $("finalAnswer").value.replace(/\r/g, "").split("\n");
+    if (lines.length !== 4 || !lines[2].trim()) return null;
+    return { schema: CrucibleReviews.PACKET_SCHEMA, review_id: CrucibleReviews.storyReviewId(state.reviewId, lines[2]), story: lines[2] };
+  }
+  function downloadJson(data, filename) {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function renderReview() {
+    const context = reviewContext();
+    $("finalPanel").hidden = state.hour < MAX_HOURS || Boolean(importedReviewPacket);
+    $("downloadReviewPacket").disabled = !context || Boolean(importedReviewPacket);
+    $("submitReview").disabled = !context || Boolean(reviewStoreError);
+    $("downloadReviews").disabled = !context || Boolean(reviewStoreError);
+    $("reviewNotice").textContent = reviewStoreError || reviewNoticeText || (context ? "Reviews are stored in this browser until exported." : "Complete a run or open a blind review packet to begin.");
+    $("reviewStory").textContent = context ? context.story : "";
+    $("reviewIdLabel").textContent = context ? `Packet ${context.review_id}` : "No story loaded";
+    $("closeReviewPacket").hidden = !importedReviewPacket;
+    if (!context) {
+      $("reviewSummary").textContent = "No reviews recorded.";
+      $("reviewList").replaceChildren();
+      return;
+    }
+    const reviews = reviewsFor(context.review_id);
+    const summary = CrucibleReviews.summarize(reviews);
+    $("reviewSummary").textContent = reviews.length
+      ? `${summary.count} review${summary.count === 1 ? "" : "s"} · ${CrucibleReviews.RUBRIC.map(({ id, label }) => `${label} ${summary.averages[id]}/5`).join(" · ")}`
+      : "No reviews recorded.";
+    const list = $("reviewList");
+    list.replaceChildren();
+    reviews.forEach(review => {
+      const item = document.createElement("li");
+      const ratings = CrucibleReviews.RUBRIC.map(({ id, label }) => `${label} ${review.ratings[id]}/5`).join(", ");
+      item.textContent = `${review.reviewer_code || "Anonymous reviewer"} · ${ratings}${review.comments ? ` · ${review.comments}` : ""}`;
+      list.append(item);
+    });
   }
   function render() {
     $("hourMetric").textContent = `${state.hour.toLocaleString()} / ${MAX_HOURS.toLocaleString()}`;
@@ -371,11 +648,12 @@ tend_fields</textarea>
     $("actionGrid").querySelectorAll("button").forEach(button => button.addEventListener("click", () => advance(button.dataset.action)));
     $("historyList").innerHTML = state.history.length ? state.history.slice(0, 14).map(event => `<li><time>H${event.hour}</time><span>${escapeHtml(event.text)}</span></li>`).join("") : `<li class="empty">No observations yet. The environment is waiting for its first action.</li>`;
     renderPhases(); drawVillage();
-    $("finalPanel").hidden = state.hour < MAX_HOURS;
     if (state.hour === MAX_HOURS) {
       const f = forecast();
       $("finalInfo").textContent = `Scenario forecast: YES water ${f.yesLabel}, fire ${f.yesFireLabel}; NO water ${f.noLabel}, fire ${f.noFireLabel}. The snapshot checksum represents the simulation state at hour 873, not an agent's private internal state.`;
     }
+    renderSensory();
+    renderReview();
     $("runAgent").disabled = running || state.hour >= MAX_HOURS || !$("endpoint").value;
     $("stopAgent").disabled = !running;
     $("batch").disabled = running;
@@ -455,7 +733,7 @@ tend_fields</textarea>
       for (let count = 0; count < limit && state.hour < MAX_HOURS && !stopRequested; count++) {
         const reply = await askAgent(url, token);
         if (state.hour === MAX_HOURS) {
-          if (reply.final_answer) { $("finalAnswer").value = reply.final_answer; validateAnswer(); }
+          if (reply.final_answer) { $("finalAnswer").value = reply.final_answer; validateAnswer(); renderReview(); }
           else throw new Error("At hour 1,000 the endpoint must return final_answer.");
           break;
         }
@@ -467,7 +745,7 @@ tend_fields</textarea>
       if (state.hour === MAX_HOURS && !stopRequested) {
         const reply = await askAgent(url, token);
         if (!reply.final_answer) throw new Error("At hour 1,000 the endpoint must return final_answer.");
-        $("finalAnswer").value = reply.final_answer; validateAnswer();
+        $("finalAnswer").value = reply.final_answer; validateAnswer(); renderReview();
       }
       if (stopRequested) $("notice").textContent = "Agent run stopped. The current run is saved in this browser.";
       else if (state.hour < MAX_HOURS) $("notice").textContent = `Batch complete at hour ${state.hour}. Run again to continue.`;
@@ -519,15 +797,119 @@ tend_fields</textarea>
       render();
     });
   }
+  function submitReview() {
+    const context = reviewContext();
+    if (!context) return;
+    const review = {
+      submission_id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      reviewer_code: $("reviewerCode").value.trim(),
+      submitted_at: new Date().toISOString(),
+      ratings: {
+        originality: Number($("ratingOriginality").value),
+        clarity: Number($("ratingClarity").value),
+        usefulness: Number($("ratingUsefulness").value),
+        surprise: Number($("ratingSurprise").value)
+      },
+      comments: $("reviewComments").value.trim()
+    };
+    const validation = CrucibleReviews.validateReview(review);
+    if (!validation.ok) {
+      reviewNoticeText = validation.problems.join(" ");
+      renderReview();
+      return;
+    }
+    const current = reviewsFor(context.review_id);
+    const merged = CrucibleReviews.mergeResults(context.review_id, current, {
+      schema: CrucibleReviews.RESULTS_SCHEMA,
+      review_id: context.review_id,
+      reviews: [review]
+    });
+    if (!merged.ok) throw new Error(merged.problems.join(" "));
+    saveReviews(context.review_id, merged.reviews);
+    $("reviewComments").value = "";
+    reviewNoticeText = "Review saved in this browser.";
+    renderReview();
+  }
+  async function importJsonFile(input, handler) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      handler(data);
+    } catch (error) {
+      reviewNoticeText = `Could not import JSON: ${error.message}`;
+      renderReview();
+    } finally {
+      input.value = "";
+    }
+  }
+  function importReviewPacket(packet) {
+    const validation = CrucibleReviews.validatePacket(packet);
+    if (!validation.ok) throw new Error(validation.problems.join(" "));
+    importedReviewPacket = {
+      schema: packet.schema,
+      review_id: packet.review_id,
+      story: packet.story
+    };
+    reviewNoticeText = "Blind story packet opened. The benchmark response and choice are not shown in packet mode.";
+    render();
+  }
+  function importReviewResults(bundle) {
+    const context = reviewContext();
+    if (!context) throw new Error("Open a story packet before importing review results.");
+    const merged = CrucibleReviews.mergeResults(context.review_id, reviewsFor(context.review_id), bundle);
+    if (!merged.ok) throw new Error(merged.problems.join(" "));
+    saveReviews(context.review_id, merged.reviews);
+    reviewNoticeText = `${merged.imported} review${merged.imported === 1 ? "" : "s"} imported.`;
+    renderReview();
+  }
   verifySavedSnapshot();
   $("runAgent").addEventListener("click", runAgent);
   $("loadScript").addEventListener("click", loadScript);
   $("stepScript").addEventListener("click", stepScript);
   $("runScript").addEventListener("click", runScript);
+  $("rotateVillage").addEventListener("click", () => { cameraAngle = (cameraAngle + 1) % 4; drawVillage(); });
+  $("finalAnswer").addEventListener("input", renderReview);
+  $("reviewPacketFile").addEventListener("change", event => {
+    void importJsonFile(event.currentTarget, importReviewPacket);
+  });
+  $("reviewResultsFile").addEventListener("change", event => {
+    void importJsonFile(event.currentTarget, importReviewResults);
+  });
+  $("closeReviewPacket").addEventListener("click", () => {
+    importedReviewPacket = null;
+    reviewNoticeText = "Returned to the current run's story.";
+    render();
+  });
+  $("submitReview").addEventListener("click", () => {
+    try { submitReview(); }
+    catch (error) { reviewNoticeText = `Could not save review: ${error.message}`; renderReview(); }
+  });
+  $("downloadReviewPacket").addEventListener("click", () => {
+    const context = reviewContext();
+    if (!context) return;
+    downloadJson({
+      schema: CrucibleReviews.PACKET_SCHEMA,
+      review_id: context.review_id,
+      story: context.story,
+      rubric: CrucibleReviews.RUBRIC
+    }, `${context.review_id}-blind-story.json`);
+    reviewNoticeText = "Blind review packet downloaded. It contains only the story, packet ID, and rubric.";
+    renderReview();
+  });
+  $("downloadReviews").addEventListener("click", () => {
+    const context = reviewContext();
+    if (!context) return;
+    downloadJson({
+      schema: CrucibleReviews.RESULTS_SCHEMA,
+      review_id: context.review_id,
+      reviews: reviewsFor(context.review_id)
+    }, `${context.review_id}-reviews.json`);
+  });
   $("stopAgent").addEventListener("click", () => { stopRequested = true; });
   $("endpoint").addEventListener("input", render);
   $("resetRun").addEventListener("click", () => {
-    state = freshState(); scriptPlan = null; persist(); $("finalAnswer").value = ""; $("validationResult").textContent = ""; $("notice").textContent = `New run started with seed ${seed}.`; $("scriptNotice").textContent = "Load a script to validate it before running."; render();
+    state = freshState(); importedReviewPacket = null; reviewNoticeText = ""; scriptPlan = null; persist(); $("finalAnswer").value = ""; $("validationResult").textContent = ""; $("notice").textContent = `New run started with seed ${seed}.`; $("scriptNotice").textContent = "Load a script to validate it before running."; render();
   });
   $("validateAnswer").addEventListener("click", validateAnswer);
   $("exportLog").addEventListener("click", () => {
