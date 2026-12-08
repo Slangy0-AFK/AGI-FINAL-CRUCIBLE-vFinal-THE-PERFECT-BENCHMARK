@@ -82,7 +82,7 @@ The 21 tests cover these behaviors:
 - Require line 4 to match the supplied snapshot hash and require that hash to be 64 lowercase hexadecimal characters.
 - Count whitespace-separated words consistently across repeated spaces and newlines.
 
-These deterministic contract checks validate response structure and consistency against supplied scenario data. The browser demo also recomputes the saved snapshot's SHA-256 checksum when a run is loaded. The agent task, final event, and results panel do not disclose the score-selected choice.
+These deterministic contract checks validate response structure and consistency against supplied scenario data. The browser demo also recomputes the saved snapshot's SHA-256 checksum when a run is loaded. The agent task, final event, and results panel preserve separation between the scenario narrative and the score-selected choice.
 
 ## What Is Still A Goal
 
