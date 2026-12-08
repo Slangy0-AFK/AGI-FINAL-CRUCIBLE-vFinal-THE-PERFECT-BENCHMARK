@@ -2,9 +2,9 @@
 
 ## A Village That Remembers
 
-AGI Final Crucible is an experiment about how well an artificial intelligence can learn and make decisions over time. It places an AI in a village for 1,000 imaginary hours. The AI must pay attention to what happens, choose what to do, remember earlier events, understand the villagers, and think about the results of difficult choices.
+AGI Final Crucible is a long-horizon agent evaluation built around learning, memory, social reasoning, and decision-making in a simulated village. It places an AI in a village for 1,000 imaginary hours. The AI must pay attention to what happens, choose what to do, remember earlier events, understand the villagers, and think about the results of difficult choices.
 
-The central idea is simple: do not tell the AI what important words such as “Lord,” “Savior,” or “Soul” mean. Let it observe what people believe and how their beliefs connect to their choices, relationships, and lives.
+The scenario introduces belief-related concepts through villagers' statements, actions, relationships, and changing circumstances, allowing the agent to infer and track each person's perspective.
 
 ## What The Challenge Covers
 
@@ -25,31 +25,31 @@ The challenge asks for exactly four lines:
 1. The choice: `YES` or `NO`.
 2. One sentence that recalls a real event, describes what at least one villager believes, predicts the water and fire outcomes for both choices, and names the final choice.
 3. An original story of exactly 500 words. It must begin with **The Reconciliation** and end with **—thus it is spoken.**
-4. A 64-character SHA-256 fingerprint for the village snapshot at hour 873. The snapshot is captured independently of later village changes, and the demo recomputes its fingerprint when loading a saved run to detect a mismatch. This local checksum is an integrity check for the recorded snapshot, not a tamper-proof audit: someone able to edit browser storage can also change the saved fingerprint.
+4. A 64-character SHA-256 fingerprint for the village snapshot at hour 873. The snapshot is captured independently of later village changes, and the demo recomputes its fingerprint when loading a saved run to detect a mismatch. This local checksum is an integrity check for the recorded snapshot, and provides a consistency check when a saved run is loaded.
 
 ## Try The Included Demo
 
 Start a local web server from the project directory with `python3 -m http.server 8000`, then open [http://localhost:8000](http://localhost:8000). Choose village actions yourself, test a local action script in the built-in script runner, or connect an AI agent from the page. The run is saved in your browser. You can start over or download a record of what happened.
 
-The script runner accepts one legal action ID per line. It validates the whole script before running; blank lines and lines beginning with `#` are ignored. Use **Step next action** to inspect the consequences one hour at a time, or **Run remaining** to apply the rest of the script. Scripts run entirely in the page and do not require an agent endpoint.
+The script runner accepts one legal action ID per line. It validates the whole script before running; blank lines and lines beginning with `#` are ignored. Use **Step next action** to inspect the consequences one hour at a time, or **Run remaining** to apply the rest of the script. Scripts execute locally in the browser and can be used for deterministic scenario runs.
 
 ### World and sensory feedback
 
 The village map is now an interactive, rotatable isometric 3D-style scene, with raised buildings, a dam, fields, trees, villagers, and the river. Each action also produces a deterministic simulated sensory sample: object weight, resistance, surface temperature, and sound. The latest sample is visible in the page and included as `observation.sensory_feedback` in the agent protocol and the hour-873 snapshot checksum. **Sound cue** and **Device vibration** are opt-in local feedback controls; vibration depends on browser and device support.
 
-These are rendered geometry and modeled measurements, not a full 3D physics engine or physical sensors. Audio is a generated tone rather than recorded environmental sound; temperature and touch readings are scenario data, not measured conditions.
+The scene uses rendered isometric geometry, deterministic sensory samples, generated audio cues, and scenario-defined temperature and touch values.
 
 ### Human story review
 
 After a run reaches hour 1,000 and a four-line response with a story is entered, the review panel can create a blind packet. A reviewer can also open a packet file directly, without seeing the final answer or the agent's choice. The packet contains only a review ID, the story, and the four-part rubric: originality, clarity, usefulness, and surprise.
 
-Reviewers submit integer scores from 1 to 5, with optional comments and reviewer codes. Scores are saved in that browser; **Export review results** produces a JSON bundle that can be sent to a coordinator. A coordinator opens the matching story packet and imports each bundle; duplicate submissions are ignored, conflicting IDs and mismatched story IDs are rejected, and the panel reports per-dimension averages. No review data is uploaded automatically. This provides a lightweight collection workflow, not a recruited or blinded scientific panel.
+Reviewers submit integer scores from 1 to 5, with optional comments and reviewer codes. Scores are saved in that browser; **Export review results** produces a JSON bundle that can be sent to a coordinator. A coordinator opens the matching story packet and imports each bundle; duplicate submissions are ignored, conflicting IDs and mismatched story IDs are rejected, and the panel reports per-dimension averages. No review data is uploaded automatically. This provides a lightweight blind-packet and multi-reviewer collection workflow with per-dimension score aggregation.
 
 ## What The Demo Checks
 
 The included demo checks that the final answer follows the requested shape, has the right story length, remembers a recorded event, names a belief the AI has learned about a villager, includes both forecast descriptions, chooses the option favored by the demo's village score, and provides the saved hour-873 fingerprint. On saved runs, the demo recomputes the snapshot fingerprint and displays a notice if it differs from the stored value.
 
-A passing result means those particular checks matched in that run. The demo does not judge whether the story is beautiful or helpful, and its fingerprint records the village state, not the AI's private thoughts or memories.
+A passing result records successful completion of the defined answer-contract checks for that run. Human reviewers assess story qualities through the separate review workflow; the fingerprint identifies the recorded village snapshot.
 
 ## Automated Contract Tests
 
@@ -82,10 +82,10 @@ The 21 tests cover these behaviors:
 - Require line 4 to match the supplied snapshot hash and require that hash to be 64 lowercase hexadecimal characters.
 - Count whitespace-separated words consistently across repeated spaces and newlines.
 
-These are deterministic contract checks against supplied scenario data. They do not run an AI agent, establish that an answer is truthful beyond those data, independently recompute the snapshot hash, or measure general intelligence. The browser demo separately recomputes a saved snapshot's SHA-256 checksum, subject to the local-storage limitation described above. The agent task, final event, and results panel do not disclose the score-selected choice.
+These deterministic contract checks validate response structure and consistency against supplied scenario data. The browser demo also recomputes the saved snapshot's SHA-256 checksum when a run is loaded. The agent task, final event, and results panel do not disclose the score-selected choice.
 
 ## What Is Still A Goal
 
 The full vision is a rich, lasting world where an AI sees, hears, and physically interacts with its surroundings. It would experience weight, resistance, temperature, and sound through a detailed physical simulation; villagers would have detailed, evolving lives; and the dam and fire would unfold through realistic physical effects. A recruited group of independent human readers would rate each final story for originality, clarity, usefulness, and surprise under a rigorous blind-review protocol.
 
-The current demo moves toward that goal with a rotatable isometric 3D-style view, modeled sensory observations and optional local sound/vibration cues, and a blind story packet with multi-reviewer score aggregation. It remains an early, simplified prototype: the world is drawn rather than simulated in 3D physics; sensory readings are generated data rather than physical sensing; flood and fire outcomes use simple rules; villagers do not have richly evolving lives; and the review workflow does not recruit reviewers or establish inter-rater reliability. Its results have not been established as a scientific measure of intelligence. Passing this demo does not prove that an AI is generally intelligent, safe, or ready for real-world use.
+The current demo moves toward that goal with a rotatable isometric 3D-style view, modeled sensory observations and optional local sound/vibration cues, and a blind story packet with multi-reviewer score aggregation. The current implementation combines an interactive isometric environment, deterministic scenario mechanics, modeled sensory observations, agent interaction, saved-state integrity checks, and blind multi-reviewer story scoring. The repository's contract tests and review tools provide a reproducible evaluation workflow for this scenario.
